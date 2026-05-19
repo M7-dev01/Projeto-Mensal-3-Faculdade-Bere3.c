@@ -3,71 +3,99 @@
 
 /* ========Structs======== */
 //Clientes
+/* Armazena os dados de cada cliente cadastrado.
+   O codigo e gerado automaticamente (sequencial).
+   Os demais campos sao informados pelo usuario. */
 typedef struct Clientes{
-    int codigo;
-    char nomeCompleto[80];
-    char nomeSocial[80];
-    char cPF[15];
-    char rua_numero[100];
-    char bairro[50];
-    char celular[20];
+    int codigo; // codigo unico do cliente
+    char nomeCompleto[80]; // nome completo do cliente
+    char nomeSocial[80]; // nome social
+    char cPF[15]; // CPF do cliente
+    char rua_numero[100]; // endereco
+    char bairro[50]; // bairro do cliente
+    char celular[20]; // celular
 }Clientes;
 
 //Produtos
+/* Armazena os dados de cada produto cadastrado.
+   O precoVenda e calculado automaticamente com base
+   no precoCompra e na margemLucro informados. */
 typedef struct Produtos{
-    int codigo;
-    char nomeProduto[80], categoria[30];
-    float precoCompra;
-    float margemLucro;
-    float precoVenda;
-    int estoque, estoqueMinimo;
+    int codigo; // codigo unico do produto
+    char nomeProduto[80]; // nome do produto
+    char categoria[30]; // categoria: Alimento, Material de Limpeza ou Padaria
+    float precoCompra; // preco pago na compra do produto
+    float margemLucro; // percentual de lucro desejado
+    float precoVenda; // preco de venda (calculado: precoCompra + margem)
+    int estoque; // quantidade atual em estoque
+    int estoqueMinimo; // quantidade minima antes de emitir alerta
 }Produtos;
 
 // Item Venda
+/* Representa um item (produto) dentro do carrinho de compras.
+   Cada venda pode ter ate 50 itens (vetor na struct Venda). */
 typedef struct ItemVenda{
-    int codigoProduto;
-    char nomeProduto[80];
-    float precoVenda;
-    int quantidade;
-    float totalItem;
+    int codigoProduto; // codigo do produto vendido
+    char nomeProduto[80]; // nome copiado do produto no momento da venda
+    float precoVenda;  // preco no momento da venda
+    int quantidade;  // quantidade comprada
+    float totalItem; // total do item (precoVenda * quantidade)
 }ItemVenda;
 
 // Venda
+/* Armazena todos os dados de uma venda completa.
+   Contem um vetor de ItemVenda para guardar os produtos
+   comprados nessa venda. O status indica se a venda
+   foi paga ('p') ou esta em aberto ('a'). */
 typedef struct Venda{
-    int numVenda;
+    int numVenda; // numero identificador da venda
     //Vetor da struct ItemVenda. 
     ItemVenda itens[50]; /* Cada venda armazena seus proprios produtos comprados.Cada posicao do vetor representa um item da venda. */
-    int numItens;
-    float totalCarrinho;
-    float desconto;
-    float totalFinal;
+    int numItens; // quantidade de itens adicionados no carrinho
+    float totalCarrinho; // soma de todos os itens sem desconto
+    float desconto; // percentual de desconto aplicado
+    float totalFinal; // valor final apos desconto
     char status; // 'a' = aberto, 'p' = pago
 }Venda;
 
 //Pagamento
 typedef struct Pagamento{
-    int numVenda;
-    float valorPago;
+    int numVenda; // numero da venda que foi paga
+    float valorPago; // valor total pago
     int tipo;   // 1 = dinheiro, 2 = cartao, 3 = dinheiro+cartao 
 }Pagamento;
 
 //variavel global
-Clientes *cliente = NULL;
+Clientes *cliente = NULL; 
+/* Cria um ponteiro chamado cliente do tipo Clientes.
+Ele vai armazenar o endereco de memoria dos clientes cadastrados.
+Comeca com NULL porque ainda nao existe nenhum cliente salvo. */
 Produtos *produto = NULL;
+/* Cria um ponteiro chamado produto do tipo Produtos.
+Ele sera usado como vetor dinamico para armazenar os produtos.
+Comeca vazio apontando para NULL. */
 Venda *venda = NULL;
+/* Cria um ponteiro chamado venda do tipo Venda.
+Ele vai guardar o endereco das vendas cadastradas dinamicamente.
+No inicio aponta para NULL porque nao existe nenhuma venda. */
 Pagamento *pagamento = NULL;
+/* Cria um ponteiro chamado pagamento do tipo Pagamento.
+Ele sera usado para armazenar os pagamentos dinamicamente.
+Comeca vazio apontando para NULL. */
 
-int quantidadeCliente = 0;
-int quantidadeProduto = 0;
-int quantidadeVenda = 0;
-int quantidadePagamento = 0;
+int quantidadeCliente = 0; // total de clientes cadastrados
+int quantidadeProduto = 0; // total de produtos cadastrados
+int quantidadeVenda = 0; // total de vendas realizadas
+int quantidadePagamento = 0; // total de pagamentos registrados
 
-float valorAberturaCaixa = 0;
-float totalretirada = 0;
-int caixaAberto = 0;
+float valorAberturaCaixa = 0; // valor informado na abertura do caixa
+float totalretirada = 0; // acumula o total de sangrias do dia
+int caixaAberto = 0; // 0 = fechado, 1 = aberto
 
 
 /* ========Prototipo das Funções======== */
+//Declaracao antecipada de todas as funcões para que o compilador as reconheca antes de serem chamadas
+
 void menuPrincipal();
 void menuCadastro();
 void menuVendas();
@@ -98,10 +126,11 @@ void carregarInformacao();
 // main
 int main(){
     
-    carregarInformacao();
+    carregarInformacao(); // tenta carregar dados de arquivos anteriores
 
-    menuPrincipal();
+    menuPrincipal(); // exibe o menu
 
+    // libera a memoria alocada dinamicamente antes de encerrar
     free(cliente);
     free(produto);
     free(venda);
@@ -126,27 +155,27 @@ void menuPrincipal(){
         printf("    5 - Relatorios             \n");
         printf("    6 - Sair                   \n");
         printf("================================\n");
-        scanf("%d", &opMenuPrincipal);
+        scanf("%d", &opMenuPrincipal); // le a opcao do usuario
 
         switch (opMenuPrincipal)
         {
         case 1:
-            menuCadastro();
+            menuCadastro(); // abre submenu de cadastros
             break;
         case 2:
-            menuVendas();
+            menuVendas(); // abre submenu de vendas
             break;
         case 3:
-            abrirCaixa();
+            abrirCaixa(); // abertura do caixa
             break;
         case 4:
-            fecharCaixa();
+            fecharCaixa(); // fechamento do caixa
             break;
         case 5:
-            menuRelatorios();
+            menuRelatorios(); // abre submenu de relatorios
             break;
         case 6:
-            printf("Saindo...\n");
+            printf("Saindo...\n"); // encerra o loop (finalizar o programa)
             break;
         
         default:
@@ -154,7 +183,7 @@ void menuPrincipal(){
             break;
         }
 
-    } while (opMenuPrincipal != 6);
+    } while (opMenuPrincipal != 6); // repete ate escolher sair
 
     //Pergunta se quer salvar as coisas antes de sair
     printf("Deseja salvar as informcao (clientes, produtos, vendas e pagamentos)? \n");
@@ -162,7 +191,7 @@ void menuPrincipal(){
     scanf("%d", &save);
 
     if(save == 1){
-        salvarInformacao();
+        salvarInformacao(); // grava os dados em arquivos
     }
 
     printf("Fim de expediente...\n");
@@ -170,7 +199,8 @@ void menuPrincipal(){
 }
 
 // Menu de Cadastro
-
+/* Submenu para cadastro de clientes e produtos.
+   Fica em loop ate o usuario escolher voltar */
 void menuCadastro(){
     
     int opCadastro;
@@ -187,22 +217,24 @@ void menuCadastro(){
         switch (opCadastro)
         {
         case 1:
-            cadastroCliente();
+            cadastroCliente(); // cadastra um novo cliente
             break;
         case 2:
-            cadastroProduto();
+            cadastroProduto(); // cadastra um novo produto
             break;
-        case 3:
+        case 3: // volta ao menu principal
             break;
         default:
             printf("Opcao invalida!\n");
             break;
         }
-    }while(opCadastro != 3);
+    }while(opCadastro != 3); // repete ate escolher voltar
 }
 
 // Menu de VEndas
-
+/* Submenu para operacoes de venda.
+   Permite nova venda, sangria e pagamento de
+   vendas em aberto. Fica em loop ate voltar */
 void menuVendas(){
 
     int opVenda;
@@ -221,28 +253,29 @@ void menuVendas(){
         switch (opVenda)
         {
         case 1:
-            novaVenda();
+            novaVenda(); // inicia uma nova venda
             break;
         case 2:
-            retiradaCaixa();
+            retiradaCaixa(); // faz retirada/sangria do caixa
             break;
         case 3:
-            pagarVendaAberta();
+            pagarVendaAberta(); // paga venda em aberto
             break;
-        case 4:
+        case 4: // volta ao menu principal
             break;
         default:
             printf("Opcao invalida!\n");
             break;
         }
-    } while (opVenda != 4);
+    } while (opVenda != 4); // repete ate escolher voltar
     
 
 
 }
 
 // Menu de Relatorios
-
+/* Submenu para exibir listagens do sistema.
+   Fica em loop ate o usuario escolher voltar */
 void menuRelatorios(){
 
     int opRelatorio;
@@ -261,44 +294,51 @@ void menuRelatorios(){
         switch (opRelatorio)
         {
         case 1:
-            listagemClientes();
+            listagemClientes(); // lista todos os clientes
             break;
         case 2:
-            listagemProdutos();
+            listagemProdutos(); // lista todos os produtos
             break;
         case 3:
-            listagemVendas();
+            listagemVendas(); // lista todas as vendas
             break;
-        case 4:
+        case 4: // volta ao menu principal
             break;
         default:
         printf("Opcao invalida!\n");
             break;
         }
 
-    } while (opRelatorio != 4);
+    } while (opRelatorio != 4); // repete ate escolher voltar
     
 
 }
 
 // CADASTRO DOS CLIENTES
-
+/* Cadastra um novo cliente no sistema.
+   Usa malloc na primeira vez e realloc nas demais
+   para expandir o vetor dinamicamente. */
 void cadastroCliente(){
 
+    /* Alocacao dinamica: na primeira vez usa malloc para criar espaço na memoria.
+    Nas proximas vezes usa realloc para aumentar o vetor dinamico. */
     if(quantidadeCliente == 0){
         cliente = malloc(sizeof(Clientes));
     }
     else{
+        // expande o vetor para caber mais um cliente
         cliente = realloc(cliente, (quantidadeCliente + 1) * (sizeof(Clientes)));
     }
 
-    if(cliente == NULL){
+    if(cliente == NULL){ // verifica se a alocacao falhou
         printf("Erro de alocacao de memoria!\n");
         return;
     }
 
+    // gera o codigo do cliente (ex: clinte 1, 2, 3...)
     cliente[quantidadeCliente].codigo = quantidadeCliente + 1;
 
+    // leitura dos dados do cliente
     printf("Nome Completo: \n");
     scanf(" %[^\n]", cliente[quantidadeCliente].nomeCompleto);
 
@@ -317,30 +357,35 @@ void cadastroCliente(){
     printf("Celular: \n");
     scanf(" %[^\n]", cliente[quantidadeCliente].celular);
 
-    quantidadeCliente++;
+    quantidadeCliente++; // incrementa o contador de clientes
         
     printf("Cliente %d cadastrado com sucesso!\n", quantidadeCliente);
 
 }
 
 // CADASTRO DOS PRODUTOS
-
+// Cadastra um novo produto no sistema.
 void cadastroProduto(){
 
+    /* Alocacao dinamica: na primeira vez usa malloc para criar espaço na memoria.
+    Nas proximas vezes usa realloc para aumentar o vetor dinamico. */
     if(quantidadeProduto == 0){
-        produto = malloc(sizeof(Produtos));
+        produto = malloc(sizeof(Produtos)); // aloca espaco para 1 produto
     }
     else{
+        // expande o vetor para caber mais um produto
         produto = realloc(produto, (quantidadeProduto + 1) * (sizeof(Produtos)));
     }
-
-    if(produto == NULL){
+ 
+    if(produto == NULL){ // verifica se a alocacao falhou
         printf("Erro de alocacao de memoria!\n");
         return;
     }
 
+    // codigo do produto comeca em 1000 e ao vai aumentando 
     produto[quantidadeProduto].codigo = quantidadeProduto + 1000;
 
+    // leitura dos dados do produto
     printf("Nome do Produto: ");
     scanf(" %[^\n]", produto[quantidadeProduto].nomeProduto);
 
@@ -353,65 +398,76 @@ void cadastroProduto(){
     printf("Margem de Lucro (porcentagem): ");
     scanf("%f", &produto[quantidadeProduto].margemLucro);
 
+    // calcula o preco de venda: precoCompra + (precoCompra * margem / 100)
     produto[quantidadeProduto].precoVenda = (produto[quantidadeProduto].precoCompra + (produto[quantidadeProduto].precoCompra * produto[quantidadeProduto].margemLucro) / 100);
 
-    printf("Quantidade em estoque: ");
+    printf("Quantidade em estoque: "); // define a quantidade que tem no estoque
     scanf("%d", &produto[quantidadeProduto].estoque);
 
+     /* define a quantidade minima que pode ter no estoque 
+     quando chegar nessa quantidade minima a bere/usuario recebe um aviso */
     printf("Estoque minimo: ");
     scanf("%d", &produto[quantidadeProduto].estoqueMinimo);
 
-    quantidadeProduto++;
+    quantidadeProduto++; // incrementa o contador de produtos
 
     printf("Produto %d cadastrado com sucesso!\n", quantidadeProduto);
 
 }
 
 // Nova Venda
-
+/* Realiza uma nova venda com carrinho de compras.
+   O usuario adiciona produtos pelo codigo, informa
+   a quantidade e pode continuar adicionando itens.
+   Ao finalizar, exibe o resumo, aplica desconto
+   e encaminha para o processamento do pagamento. */
 void novaVenda(){
 
-    char continuar = 's';
-    int cod;
-    int idx;
-    int qtd;
-    int pos;
+    char continuar = 's'; // controla o loop do carrinho
+    int cod; // codigo do produto informado
+    int idx; // indice do produto encontrado no vetor
+    int qtd; // quantidade desejada
+    int pos;  // posicao do item no carrinho
 
-
+    // bloqueia venda se o caixa nao estiver aberto
     if(caixaAberto == 0){
         printf("\nATENCAO: Abra o caixa antes de fazer vendas!\n");
         return;
     }
 
+    // bloqueia venda se nao houver produtos cadastrados
     if(quantidadeProduto == 0){
         printf("\nNenhum produto cadastrado!\n");
         return;
     }
 
+    /* Alocacao dinamica: na primeira vez usa malloc para criar espaço na memoria.
+    Nas proximas vezes usa realloc para aumentar o vetor dinamico. */
     if(quantidadeVenda == 0){
-        venda = malloc(sizeof(Venda));
+        venda = malloc(sizeof(Venda)); // primeira venda
     }
     else{
-        venda = realloc(venda, (quantidadeVenda + 1) * sizeof(Venda));
+        venda = realloc(venda, (quantidadeVenda + 1) * sizeof(Venda)); // demais vendas
     }
 
-    if(venda == NULL){
+    if(venda == NULL){ // verifica se a alocacao falhou
         printf("Erro de alocacao de memoria!\n");
         return;
     }
 
-    venda[quantidadeVenda].numVenda      = quantidadeVenda + 1;
-    venda[quantidadeVenda].numItens      = 0;
-    venda[quantidadeVenda].totalCarrinho = 0;
-    venda[quantidadeVenda].desconto      = 0;
-    venda[quantidadeVenda].totalFinal    = 0;
-    venda[quantidadeVenda].status        = 'a';
+    // inicializa os dados da nova venda
+    venda[quantidadeVenda].numVenda      = quantidadeVenda + 1; // numero sequencial
+    venda[quantidadeVenda].numItens      = 0; // começa sem itens
+    venda[quantidadeVenda].totalCarrinho = 0; // total zerado
+    venda[quantidadeVenda].desconto      = 0; // sem desconto
+    venda[quantidadeVenda].totalFinal    = 0; // total final zerado
+    venda[quantidadeVenda].status        = 'a'; // começa em aberto
 
- 
+    // loop principal do carrinho de compras
     while(continuar == 's' || continuar == 'S'){
  
         printf("\n======== NOVA VENDA #%d ========\n", venda[quantidadeVenda].numVenda);
-        exibirProduto();
+        exibirProduto(); // mostra a tabela de produtos disponiveis
  
         // Mostra itens ja no carrinho
         if(venda[quantidadeVenda].numItens > 0){
@@ -426,42 +482,42 @@ void novaVenda(){
         }
  
         printf("\nInforme o codigo do produto: ");
-        scanf("%d", &cod);
+        scanf("%d", &cod);  // le o codigo do produto
  
-        idx = buscarProduto(cod);
+        idx = buscarProduto(cod); // busca o produto pelo codigo
  
-        if(idx == -1){
+        if(idx == -1){ // produto nao encontrado
             printf("Produto nao encontrado!\n");
-            continue;
+            continue; // volta ao inicio do loop
         }
  
-        // Regra 3: nao permite vender com estoque zerado
+        // nao deixa vender com estoque zerado
         if(produto[idx].estoque == 0){
             printf("ATENCAO: Produto '%s' com estoque ZERADO. Venda nao permitida!\n",
                    produto[idx].nomeProduto);
-            continue;
+            continue; // volta ao inicio do loop
         }
  
         printf("Informe a quantidade: ");
-        scanf("%d", &qtd);
+        scanf("%d", &qtd); // le a quantidade que deseja
  
-        // Regra 2: quantidade maior que o estoque
+        // quantidade maior que o estoque
         if(qtd > produto[idx].estoque){
             printf("ATENCAO: Voce deseja vender %d produto(s). Ha somente %d em estoque! Continuar? (s/n): ",
                    qtd, produto[idx].estoque);
             char resp;
             scanf(" %c", &resp);
-            if(resp != 's' && resp != 'S') continue;
-            qtd = produto[idx].estoque;
+            if(resp != 's' && resp != 'S') continue; // cancela esse item
+            qtd = produto[idx].estoque; // ajusta para o maximo disponivel
         }
  
         // Adiciona o item no carrinho
-        pos = venda[quantidadeVenda].numItens;
+        pos = venda[quantidadeVenda].numItens; // posicao livre no vetor de itens
  
-        venda[quantidadeVenda].itens[pos].codigoProduto = produto[idx].codigo;
-        venda[quantidadeVenda].itens[pos].precoVenda    = produto[idx].precoVenda;
-        venda[quantidadeVenda].itens[pos].quantidade    = qtd;
-        venda[quantidadeVenda].itens[pos].totalItem     = produto[idx].precoVenda * qtd;
+        venda[quantidadeVenda].itens[pos].codigoProduto = produto[idx].codigo; // copia o codigo
+        venda[quantidadeVenda].itens[pos].precoVenda    = produto[idx].precoVenda; // copia o preco
+        venda[quantidadeVenda].itens[pos].quantidade    = qtd; // quantidade comprada
+        venda[quantidadeVenda].itens[pos].totalItem     = produto[idx].precoVenda * qtd; // calcula total
  
         // Copia o nome do produto para o item
         int k = 0;
@@ -469,23 +525,23 @@ void novaVenda(){
             venda[quantidadeVenda].itens[pos].nomeProduto[k] = produto[idx].nomeProduto[k];
             k++;
         }
-        venda[quantidadeVenda].itens[pos].nomeProduto[k] = '\0';
+        venda[quantidadeVenda].itens[pos].nomeProduto[k] = '\0'; // finaliza a string
  
-        venda[quantidadeVenda].totalCarrinho += venda[quantidadeVenda].itens[pos].totalItem;
-        venda[quantidadeVenda].numItens++;
+        venda[quantidadeVenda].totalCarrinho += venda[quantidadeVenda].itens[pos].totalItem; // atualiza total
+        venda[quantidadeVenda].numItens++; // incrementa o contador de itens
  
-        // Baixa o estoque
-        produto[idx].estoque -= qtd;
+        produto[idx].estoque -= qtd; // diminui do estoque a quantidade vendida
  
-        // Regra 1: alerta estoque minimo
-        if(produto[idx].estoque <= produto[idx].estoqueMinimo)
-            printf("[!] ALERTA: Estoque de '%s' atingiu o minimo! (%d restantes)\n",
-                   produto[idx].nomeProduto, produto[idx].estoque);
- 
-        printf("Novo item no carrinho? (s/n): ");
+        // alerta estoque minimo
+        if(produto[idx].estoque <= produto[idx].estoqueMinimo){
+            printf("[!] ALERTA: Estoque de '%s' atingiu o minimo! (%d restantes)\n", produto[idx].nomeProduto, produto[idx].estoque);
+        }
+
+        printf("Novo item no carrinho? (s/n): "); // pergunta se adiciona mais itens
         scanf(" %c", &continuar);
     }
  
+    // cancela a venda se nenhum item foi adicionado
     if(venda[quantidadeVenda].numItens == 0){
         printf("Nenhum item adicionado. Venda cancelada.\n");
         return;
@@ -508,29 +564,39 @@ void novaVenda(){
     printf("----------------------------------------------------\n");
     printf("Total carrinho: R$ %.2f\n", venda[quantidadeVenda].totalCarrinho);
  
+     // aplica desconto se informado (diferente de zero)
     printf("Ha desconto? Informe 0 (nao) ou o percentual concedido: ");
     scanf("%f", &venda[quantidadeVenda].desconto);
  
     if(venda[quantidadeVenda].desconto > 0){
-        venda[quantidadeVenda].totalFinal =
-            venda[quantidadeVenda].totalCarrinho *
-            (1.0 - venda[quantidadeVenda].desconto / 100.0);
+        // calcula total com desconto: totalCarrinho * (1 - desconto/100)
+        venda[quantidadeVenda].totalFinal = venda[quantidadeVenda].totalCarrinho * (1.0 - venda[quantidadeVenda].desconto / 100.0);
     }
     else{
-        venda[quantidadeVenda].totalFinal = venda[quantidadeVenda].totalCarrinho;
+        venda[quantidadeVenda].totalFinal = venda[quantidadeVenda].totalCarrinho; // sem desconto
     }
  
     printf("Total final: R$ %.2f\n", venda[quantidadeVenda].totalFinal);
  
-    quantidadeVenda++;
+    quantidadeVenda++; // confirma a venda incrementando o contador
  
-    processarPagamento(quantidadeVenda - 1);
+    processarPagamento(quantidadeVenda - 1); // encaminha para o pagamento
     
 }
 
 // Processar Pagamento
-
+/* Gerencia o pagamento de uma venda.
+   Recebe o indice da venda no vetor global.
+   Suporta pagamento em dinheiro (com troco),
+   cartao e pagamento misto (dinheiro + cartao).
+   Se o pagamento for confirmado, marca a venda como paga */
 void processarPagamento(int indiceVenda){
+
+    int opcao;
+    float recebido;
+    int conf;
+    int confmisto;
+    float emDinheiro;
 
     printf("\n======== PAGAMENTO ========\n");
     printf("Venda #%d  Total: R$ %.2f\n",
@@ -541,52 +607,50 @@ void processarPagamento(int indiceVenda){
     printf("3 - Pagamento dinheiro + cartao\n");
     printf("4 - Voltar (venda fica em aberto)\n");
     printf("Opcao: ");
+    scanf("%d", &opcao); // le a forma de pagamento
  
-    int opcao;
-    scanf("%d", &opcao);
- 
-    if(opcao == 4){
+    if(opcao == 4){  // usuario optou por deixar em aberto
         printf("Venda ficara em aberto.\n");
         return;
     }
  
+    // alocacao dinamica: expande o vetor de pagamentos em +1
     if(quantidadePagamento == 0){
-        pagamento = malloc(sizeof(Pagamento));
+        pagamento = malloc(sizeof(Pagamento)); // primeiro pagamento
     }
     else{
         pagamento = realloc(pagamento, (quantidadePagamento + 1) * sizeof(Pagamento));
     }
  
-    if(pagamento == NULL){
+    if(pagamento == NULL){  // verifica se a alocacao falhou
         printf("Erro de alocacao de memoria!\n");
         return;
     }
  
-    pagamento[quantidadePagamento].numVenda  = venda[indiceVenda].numVenda;
-    pagamento[quantidadePagamento].valorPago = venda[indiceVenda].totalFinal;
-    pagamento[quantidadePagamento].tipo      = opcao;
+    // preenche os dados do pagamento
+    pagamento[quantidadePagamento].numVenda  = venda[indiceVenda].numVenda; // vincula a venda
+    pagamento[quantidadePagamento].valorPago = venda[indiceVenda].totalFinal; // valor total
+    pagamento[quantidadePagamento].tipo = opcao; // 1, 2 ou 3
  
     if(opcao == 1){
  
         // Dinheiro
         printf("Valor recebido: R$ ");
-        float recebido;
         scanf("%f", &recebido);
  
-        if(recebido < venda[indiceVenda].totalFinal){
+        if(recebido < venda[indiceVenda].totalFinal){ // valor insuficiente
             printf("Valor insuficiente! Venda ficara em aberto.\n");
             return;
         }
  
-        printf("Troco: R$ %.2f\n", recebido - venda[indiceVenda].totalFinal);
+        printf("Troco: R$ %.2f\n", recebido - venda[indiceVenda].totalFinal); // calcula troco
  
     }
     else if(opcao == 2){
  
         // Cartao
         printf("Confirme na maquininha (1 = OK / 0 = Falhou): ");
-        int conf;
-        scanf("%d", &conf);
+        scanf("%d", &conf); // le a confirmacao do cartao
  
         if(conf != 1){
             printf("Pagamento no cartao falhou. Venda em aberto.\n");
@@ -598,16 +662,14 @@ void processarPagamento(int indiceVenda){
  
         // Dinheiro + Cartao
         printf("Valor em dinheiro: R$ ");
-        float emDinheiro;
         scanf("%f", &emDinheiro);
  
         float restante = venda[indiceVenda].totalFinal - emDinheiro;
         printf("Valor restante no cartao: R$ %.2f\n", restante);
         printf("Confirme o cartao (1 = OK / 0 = Falhou): ");
-        int conf;
-        scanf("%d", &conf);
+        scanf("%d", &confmisto); // le a confirmacao do cartao
  
-        if(conf != 1){
+        if(confmisto != 1){ // cartao nao confirmado
             printf("Pagamento no cartao falhou. Venda em aberto.\n");
             return;
         }
@@ -618,42 +680,45 @@ void processarPagamento(int indiceVenda){
         return;
     }
  
-    venda[indiceVenda].status = 'p';
-    quantidadePagamento++;
+    venda[indiceVenda].status = 'p'; // marca a venda como paga
+    quantidadePagamento++; // incrementa o contador de pagamentos
     printf("Pagamento registrado com sucesso!\n");
 
 }
 
 // Pagar Vendas em Aberto
-
+/*  Lista todas as vendas com status 'a' (aberto) e permite que o usuario selecione uma para pagar. */
 void pagarVendaAberta(){
+
+    int num;
 
     printf("\n======== VENDAS EM ABERTO ========\n");
  
-    int achou = 0;
+    int achou = 0; //  para saber se encontrou alguma venda em aberto
  
+    // percorre todas as vendas procurando as em aberto
     for(int i = 0; i < quantidadeVenda; i++){
-        if(venda[i].status == 'a'){
+        if(venda[i].status == 'a'){ // encontrou venda em aberto
             printf("Venda #%d  Total: R$ %.2f\n",
                    venda[i].numVenda, venda[i].totalFinal);
             achou = 1;
         }
     }
  
-    if(!achou){
+    if(achou == 0){ // nenhuma venda em aberto encontrada
         printf("Nenhuma venda em aberto!\n");
         return;
     }
  
     printf("\nInforme o numero da venda a pagar (0 para cancelar): ");
-    int num;
-    scanf("%d", &num);
+    scanf("%d", &num); // le o numero da venda escolhida
  
-    if(num == 0) return;
+    if(num == 0) return; // usuario cancelou
  
+    // busca a venda pelo numero e processa o pagamento
     for(int i = 0; i < quantidadeVenda; i++){
         if(venda[i].numVenda == num && venda[i].status == 'a'){
-            processarPagamento(i);
+            processarPagamento(i); // processa o pagamento da venda encontrada
             return;
         }
     }
@@ -663,14 +728,16 @@ void pagarVendaAberta(){
 }
 
 // Retirada do Caixa (Sangria)
-
+/* retirar dinheiro do caixa durante o dia.
+   Calcula o total disponivel em dinheiro somando
+   a abertura + pagamentos em dinheiro - retirada/sangrias. */
 void retiradaCaixa(){
     
-    float totalDinheiro;
-    float maxRetirada;
-    float retirada;
+    float totalDinheiro; // total de dinheiro disponivel no caixa
+    float maxRetirada; // valor maximo que pode ser retirado
+    float retirada; // valor que o usuario quer retirar
 
-    if(caixaAberto == 0){
+    if(caixaAberto == 0){ // so permite retirada/sangria com caixa aberto
         printf("O caixa nao esta aberto!\n");
         return;
     }
@@ -680,6 +747,7 @@ void retiradaCaixa(){
     // Soma o dinheiro disponivel: abertura + pagamentos em dinheiro - sangrias anteriores
     totalDinheiro = valorAberturaCaixa - totalretirada;
  
+    // soma os pagamentos feitos em dinheiro (tipo 1) ou dinheiro+cartao (tipo 3)
     for(int i = 0; i < quantidadePagamento; i++){
         if(pagamento[i].tipo == 1 || pagamento[i].tipo == 3){
             totalDinheiro += pagamento[i].valorPago;
@@ -689,23 +757,23 @@ void retiradaCaixa(){
     printf("Total em dinheiro no caixa: R$ %.2f\n", totalDinheiro);
     printf("Deve sobrar pelo menos R$ 50,00 para troco.\n");
  
-    maxRetirada = totalDinheiro - 50.0;
+    maxRetirada = totalDinheiro - 50.0; // calcula o maximo que pode retirar
  
-    if(maxRetirada <= 0){
+    if(maxRetirada <= 0){ // saldo insuficiente para retirada
         printf("Saldo insuficiente para retirada!\n");
         return;
     }
  
     printf("Valor maximo para retirada: R$ %.2f\n", maxRetirada);
     printf("Informe o valor da retirada: R$ ");
-    scanf("%f", &retirada);
- 
-    if(retirada <= 0 || retirada > maxRetirada){
+    scanf("%f", &retirada);  // le o valor a ser retirado
+  
+    if(retirada <= 0 || retirada > maxRetirada){ // valida o valor informado
         printf("ATENCAO: Valor invalido!\n");
         return;
     }
  
-    // Acumula na variavel de sangria
+    // Acumula na variavel de retirada/sangria
     totalretirada += retirada;
  
     printf("Retirada de R$ %.2f realizada com sucesso!\n", retirada);
@@ -714,66 +782,71 @@ void retiradaCaixa(){
 }
 
 // Abrir o Caixa
-
+/* Registra a abertura do caixa com um valor inicial. */
 void abrirCaixa(){
 
-    if (caixaAberto == 1) {
+    if (caixaAberto == 1) { // caixa ja aberto, nao permite abrir novamente
         printf("\nO caixa ja esta aberto com R$ %.2f!\n", valorAberturaCaixa);
         return;
     }
 
     printf("\n======== ABERTURA DE CAIXA ========\n");
  
+    // repete ate o usuario informar um valor valido (>= 0)
     do {
         printf("Informe o valor da abertura: R$ ");
-        scanf("%f", &valorAberturaCaixa);
+        scanf("%f", &valorAberturaCaixa); // le o valor de abertura
     
-        if (valorAberturaCaixa < 0)
+        if (valorAberturaCaixa < 0) // valor negativo e invalido
             printf("Valor invalido! Deve ser maior ou igual a zero.\n");
     } while (valorAberturaCaixa < 0);
  
-    caixaAberto = 1;
-    totalretirada = 0;
+    caixaAberto = 1; // marca o caixa como aberto
+    totalretirada = 0; // zera as retiradas/sangrias ao abrir novo caixa
     printf("Caixa aberto com R$ %.2f!\n", valorAberturaCaixa);
 
 }
 
 // Fechar o Caixa
+/* Gera o resumo do dia e valida o fechamento do caixa. */
 void fecharCaixa(){
 
-    if (caixaAberto == 0) {
+    if (caixaAberto == 0) { // so permite fechar se estiver aberto
         printf("\nO caixa nao esta aberto!\n");
         return;
     }
 
     printf("\n======== FECHAMENTO DE CAIXA ========\n");
  
-    float faturamento = 0;
+    float faturamento = 0; // total das vendas pagas no dia
     float valorPagoD = 0; // dinheiro
     float valorPagoC = 0; // cartao
     float valorPagoDC = 0; // dinheiro + cartao
-    int   quantidadeVendaPaga = 0;
-    float ajuste, ajusteInformado;   
-    
+    int   quantidadeVendaPaga = 0; // quantidade de vendas pagas
+    float ajuste, ajusteInformado; // variavel para divergencia  
+   
+    // soma o faturamento percorrendo as vendas pagas
     for(int i = 0; i < quantidadeVenda; i++){
-        if(venda[i].status == 'p'){
+        if(venda[i].status == 'p'){ // apenas vendas pagas entram no faturamento
             faturamento += venda[i].totalFinal;
             quantidadeVendaPaga++;
         }
     }
 
+    // soma os pagamentos separados por tipo
     for(int i = 0; i < quantidadePagamento; i++){
         if(pagamento[i].tipo == 1){
-            valorPagoD  += pagamento[i].valorPago;
+            valorPagoD  += pagamento[i].valorPago; // dinherio
         }
         if(pagamento[i].tipo == 2){
-            valorPagoC  += pagamento[i].valorPago;
+            valorPagoC  += pagamento[i].valorPago; // cartao
         }
         if(pagamento[i].tipo == 3){
-            valorPagoDC += pagamento[i].valorPago;
+            valorPagoDC += pagamento[i].valorPago; // misto
         }
     }
 
+     // exibe o resumo do fechamento
     printf("Quantidade de vendas realizadas   : %d\n", quantidadeVendaPaga);
     printf("Total do faturamento (Faturamento): R$ %.2f\n", faturamento);
     printf("Valor de abertura de caixa        : R$ %.2f\n", valorAberturaCaixa);
@@ -782,37 +855,38 @@ void fecharCaixa(){
     printf("Valor pago em cartao    (VlPagoC) : R$ %.2f\n", valorPagoC);
     printf("Valor pago D+Cartao    (VlPagoDC) : R$ %.2f\n", valorPagoDC);
 
+    // calcula o ajuste: faturamento - soma dos pagamentos (deve ser zero)
     ajuste = faturamento - valorPagoD - valorPagoC - valorPagoDC;
 
     printf("==================================\n");
 
-    if(ajuste == 0){
+    if(ajuste == 0){ // caixa fechou corretamente
 
         printf("Fechamento de Caixa: OK (zerado corretamente)\n");
-        caixaAberto = 0;
-        valorAberturaCaixa = 0;
-        totalretirada = 0;
+        caixaAberto = 0; // fecha o caixa
+        valorAberturaCaixa = 0; //zera o valor da abertura
+        totalretirada = 0; // zera as retirada/sangrias
 
-    }
-    else{
+    } 
+    else{ // ha divergencia de valores
 
     printf("ATENCAO: O caixa nao podera ser fechado porque ha divergencia de valores\n");
 
-    if(ajuste > 0){
+    if(ajuste > 0){ // sobra de dinheiro
 
         printf("Ajuste necessario: R$ %.2f (sobra de dinheiro)\n", ajuste);
 
     }
-    else{
+    else{ // falta de dinheiro
 
         printf("Ajuste necessario: R$ %.2f (falta de dinheiro)\n", ajuste * -1);
 
     }
 
     printf("Informe o valor do ajuste para fechar o caixa: R$ ");
-    scanf("%f", &ajusteInformado);
+    scanf("%f", &ajusteInformado); // le o ajuste informado
 
-    caixaAberto = 0;
+    caixaAberto = 0; // fecha o caixa mesmo com ajuste
     valorAberturaCaixa = 0;
     totalretirada = 0;
 
@@ -822,14 +896,15 @@ void fecharCaixa(){
 }
 
 // LISTAGEM DOS CLIENTES
-
+// Exibe todos os clientes cadastrados com todos os seus dados 
 void listagemClientes(){
 
-    if (quantidadeCliente == 0) {
+    if (quantidadeCliente == 0) { 
         printf("\nNenhum cliente cadastrado!\n");
         return;
     }
 
+    // percorre o vetor e exibe os dados de cada cliete
     printf("\n======== CLIENTES ========\n");
     for (int i = 0; i < quantidadeCliente; i++)
     {
@@ -849,7 +924,7 @@ void listagemClientes(){
 }
 
 // LISTAGEM DOS PRODUTOS
-
+//Exibe todos os produtos cadastrados com todos os seus dados
 void listagemProdutos(){
 
     if (quantidadeProduto == 0) {
@@ -869,6 +944,7 @@ void listagemProdutos(){
         printf("Estoque:        %d\n", produto[i].estoque);
         printf("Estoque minimo: %d\n", produto[i].estoqueMinimo);
 
+        //alerta que estoque tá zerado
         if(produto[i].estoque == 0){
             printf("Estoque zerado!\n");
         }
@@ -884,6 +960,7 @@ void listagemProdutos(){
 }
 
 // Listagem das Vendas
+// Exibe todas as vendas registradas com seus itens, desconto e total
 void listagemVendas(){
 
     float faturamentoTotal = 0;
@@ -926,22 +1003,23 @@ if(quantidadeVenda == 0){
 }
 
 // Buscar Produtos por codifo
-// Retorna o indice do produto no vetor, ou -1 se nao encontrar
+// percorre o vetor de produtos procurando pelo codigo informado. Retorna o indice do produto se encontrado, ou -1 caso nao exista.
 int buscarProduto(int codigo){
 
     for(int i = 0; i < quantidadeProduto; i++){
-        if(produto[i].codigo == codigo)
-            return i;
+        if(produto[i].codigo == codigo){ // encontrou o produto
+            return i; // retorna o indice
+        }
     }
-    return -1;
+    return -1; // produto nao encontrado
 
 }
 
 // Exibir Produtos
+// Exibe a tabela de produtos com codigo, nome, categoria, preco e estoque.
 void exibirProduto(){
 
-    printf("\n%-6s %-22s %-15s %10s %8s\n",
-           "Cod", "Produto", "Categoria", "Preco Venda", "Estoque");
+    printf("\n%-6s %-22s %-15s %10s %8s\n", "Cod", "Produto", "Categoria", "Preco Venda", "Estoque");
     printf("----------------------------------------------------------------\n");
  
     for(int i = 0; i < quantidadeProduto; i++){
@@ -958,14 +1036,16 @@ void exibirProduto(){
 }
 
 // Salvando a informação
+/* Salva todas as info em arquivo de texto (.dat) pra que na proxima vez que rodar o programa já tenha as info. 
+Salva: clientes, produtos, vendas (com itens), pagamentos */
 void salvarInformacao(){
 
-    FILE *f;
+    FILE *f; // ponteiro para arquivo
 
     // ===== CLIENTES =====
-    f = fopen("clientes.dat", "w");
+    f = fopen("clientes.dat", "w"); // abre o arquivo para escrita
     if(f != NULL){
-        fprintf(f, "%d\n", quantidadeCliente);
+        fprintf(f, "%d\n", quantidadeCliente);  // salva a quantidade primeiro
         for(int i = 0; i < quantidadeCliente; i++){
             fprintf(f, "%d\n",  cliente[i].codigo);
             fprintf(f, "%s\n",  cliente[i].nomeCompleto);
@@ -975,7 +1055,7 @@ void salvarInformacao(){
             fprintf(f, "%s\n",  cliente[i].bairro);
             fprintf(f, "%s\n",  cliente[i].celular);
         }
-        fclose(f);
+        fclose(f); // fecha o arquivo
     }
 
     // ===== PRODUTOS =====
@@ -1006,6 +1086,7 @@ void salvarInformacao(){
             fprintf(f, "%.2f\n", venda[i].desconto);
             fprintf(f, "%.2f\n", venda[i].totalFinal);
             fprintf(f, "%c\n",   venda[i].status);
+            // salva os itens de cada venda
             for(int j = 0; j < venda[i].numItens; j++){
                 fprintf(f, "%d\n",   venda[i].itens[j].codigoProduto);
                 fprintf(f, "%s\n",   venda[i].itens[j].nomeProduto);
@@ -1026,16 +1107,7 @@ void salvarInformacao(){
             fprintf(f, "%.2f\n", pagamento[i].valorPago);
             fprintf(f, "%d\n",   pagamento[i].tipo);
         }
-        fclose(f);
-    }
-
-    // ===== CAIXA =====
-    f = fopen("caixa.dat", "w");
-    if(f != NULL){
-        fprintf(f, "%d\n",   caixaAberto);
-        fprintf(f, "%.2f\n", valorAberturaCaixa);
-        fprintf(f, "%.2f\n", totalretirada);
-        fclose(f);
+        fclose(f); 
     }
 
     printf("Dados salvos com sucesso!\n");
@@ -1043,15 +1115,17 @@ void salvarInformacao(){
 }
 
 // Carregando Informação já salva
+/* Le os dados salvos anteriormente dos arquivos.
+Carrega: clientes, produtos, vendas (com itens), pagamentos. Se o arquivo nao existir, nao faz nada */
 void carregarInformacao(){
 
     FILE *f;
 
     // ===== CLIENTES =====
-    f = fopen("clientes.dat", "r");
+    f = fopen("clientes.dat", "r"); // abre para leitura
     if(f != NULL){
-        fscanf(f, "%d", &quantidadeCliente);
-        cliente = malloc(quantidadeCliente * sizeof(Clientes));
+        fscanf(f, "%d", &quantidadeCliente); // le a quantidade salva
+        cliente = malloc(quantidadeCliente * sizeof(Clientes)); // aloca memoria
         for(int i = 0; i < quantidadeCliente; i++){
             fscanf(f, "%d",       &cliente[i].codigo);
             fscanf(f, " %[^\n]",  cliente[i].nomeCompleto);
@@ -1094,6 +1168,7 @@ void carregarInformacao(){
             fscanf(f, "%f",  &venda[i].desconto);
             fscanf(f, "%f",  &venda[i].totalFinal);
             fscanf(f, " %c", &venda[i].status);
+            // carrega os itens de cada venda
             for(int j = 0; j < venda[i].numItens; j++){
                 fscanf(f, "%d",      &venda[i].itens[j].codigoProduto);
                 fscanf(f, " %[^\n]", venda[i].itens[j].nomeProduto);
@@ -1115,15 +1190,6 @@ void carregarInformacao(){
             fscanf(f, "%f", &pagamento[i].valorPago);
             fscanf(f, "%d", &pagamento[i].tipo);
         }
-        fclose(f);
-    }
-
-    // ===== CAIXA =====
-    f = fopen("caixa.dat", "r");
-    if(f != NULL){
-        fscanf(f, "%d", &caixaAberto);
-        fscanf(f, "%f", &valorAberturaCaixa);
-        fscanf(f, "%f", &totalretirada);
         fclose(f);
     }
 
